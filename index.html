@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#1b1310">
+<meta name="description" content="Kampung Statistika Nusantara: media pembelajaran Statistika berbasis VR, AR, dan AI generatif dengan kearifan lokal.">
+<meta name="author" content="Andi Indra Jaya, S.Stat., M.Stat. — Institut Teknologi Bacharuddin Jusuf Habibie">
+<title>Kampung Statistika Nusantara</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/gaya.css">
+</head>
+<body>
+<div id="loader"><div>
+<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 L50 26 L32 60 L14 26Z" fill="#c8352b"/><path d="M32 4 L50 26 L32 26Z" fill="#e8b33a"/><path d="M14 26 L32 26 L32 60Z" fill="#f7efe2"/><path d="M32 4V60M14 26H50" stroke="#1b1310" stroke-width="2"/></svg>
+<b>Kampung Statistika Nusantara</b><span class="small" id="loadMsg">Menyiapkan kampung…</span></div></div>
+<canvas id="gl" tabindex="0" aria-label="Dunia 3D Kampung Statistika Nusantara"></canvas>
+<video id="arVideo" playsinline muted autoplay></video>
+<button class="btn primary" id="stereoExit">Keluar Cardboard</button>
+<div id="hud">
+  <header id="top">
+    <div class="brand"><svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 L50 26 L32 60 L14 26Z" fill="#c8352b"/><path d="M32 4 L50 26 L32 26Z" fill="#e8b33a"/><path d="M14 26 L32 26 L32 60Z" fill="#f7efe2"/></svg><div><b>Kampung Statistika Nusantara</b><small>Statistika · VR, AR, dan AI</small></div></div>
+    <div class="chip" id="stChip">Alun-alun Data <span>· peta belajar</span></div>
+    <div class="spacer"></div>
+    <div class="acts">
+      <button class="btn primary keep" id="bVR" title="Masuk VR imersif (WebXR)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="11" rx="3"/><circle cx="8" cy="12.5" r="2"/><circle cx="16" cy="12.5" r="2"/></svg><span class="lbl">VR</span></button>
+      <button class="btn" id="bCard" title="Mode Cardboard (layar terbelah + giroskop)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h18v9h-6l-3-3-3 3H3z"/></svg><span class="lbl">Cardboard</span></button>
+      <button class="btn keep" id="bAR" title="Mode AR: taruh diorama stasiun di dunia nyata"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4.5v9L12 20l-8-4.5v-9z"/><path d="M12 11l8-4.5M12 11v9M12 11L4 6.5"/></svg><span class="lbl">AR</span></button>
+      <button class="btn" id="bGyro" aria-pressed="false" title="Lihat sekeliling dengan menggerakkan ponsel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M3 9c-1 2-1 4 0 6M21 9c1 2 1 4 0 6"/></svg><span class="lbl">Giroskop</span></button>
+      <button class="btn" id="bSound" aria-pressed="true" title="Suara & narasi Nara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9c1.5 1.5 1.5 4.5 0 6M19 6c3 3 3 9 0 12"/></svg><span class="lbl">Suara</span></button>
+      <button class="btn" id="bLontar" title="Catatan Belajar: kemajuan, refleksi, dan lencana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="5" rx="2.5"/><rect x="2" y="14" width="20" height="5" rx="2.5"/></svg><span class="lbl">Catatan</span></button>
+      <button class="btn" id="bSet" title="Pengaturan AI dan tampilan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.9-1.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lbl">Pengaturan</span></button>
+    </div>
+  </header>
+  <aside id="misi" class="panel" aria-label="Misi stasiun">
+    <div class="ph"><div><h2 id="mTitle">Alun-alun Data</h2><div class="sub" id="mTopic">Peta belajar</div></div><button class="btn x mobx" data-close="misi" aria-label="Tutup">Tutup</button></div>
+    <div class="pb">
+      <div class="prog" aria-hidden="true"><i id="mProg"></i></div>
+      <ol class="ms" id="mList"></ol>
+      <div class="concept" id="mConcept"></div>
+      <div class="row" id="mActs">
+        <button class="btn gold" id="aHint">Petunjuk Nara</button>
+        <button class="btn" id="aRefl">Tulis Refleksi</button>
+        <button class="btn" id="aQuiz">Latihan Soal</button>
+        <button class="btn" id="aCase">Kasus Lokal</button>
+      </div>
+    </div>
+  </aside>
+  <aside id="nara" class="panel" aria-label="Nara, pemandu AI">
+    <div class="ph"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 L50 26 L32 60 L14 26Z" fill="#c8352b"/><path d="M32 4 L50 26 L32 26Z" fill="#e8b33a"/><path d="M14 26 L32 26 L32 60Z" fill="#f7efe2"/></svg><div><h2>Nara</h2><div class="sub">pemandu AI · menjawab sesuai keadaan simulasi</div></div><span class="badge off" id="prov">luring</span><button class="btn x mobx" data-close="nara" aria-label="Tutup">Tutup</button></div>
+    <div id="log" aria-live="polite"></div>
+    <div class="chips" id="chips"></div>
+    <form class="ask" id="askF"><textarea id="askT" rows="1" placeholder="Tanya Nara… (mis. kenapa median tidak bergeser?)" aria-label="Pertanyaan untuk Nara"></textarea>
+      <button type="button" class="btn" id="bMic" title="Dikte suara" aria-label="Dikte suara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button>
+      <button class="btn primary" id="bSend" aria-label="Kirim">Kirim</button></form>
+  </aside>
+  <nav id="nav" aria-label="Pindah stasiun">
+    <button class="btn mob" id="tMisi">Misi</button>
+    <button class="btn" data-go="hub">Alun-alun</button>
+    <button class="btn" data-go="pasar">Neraca</button>
+    <button class="btn" data-go="congklak">Congklak</button>
+    <button class="btn" data-go="arisan">Arisan</button>
+    <button class="btn" data-go="sawah">Sawah</button>
+    <button class="btn mob" id="tNara">Nara</button>
+    <button class="btn desk" id="bPanels" aria-pressed="true" title="Tampilkan/sembunyikan panel (P)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg>Panel</button>
+  </nav>
+  <div id="hintbar">Seret untuk melihat sekeliling · klik tombol kayu dan objek · WASD/panah untuk berjalan · angka 1–5 untuk pindah stasiun</div>
+  <div id="toasts" aria-live="polite"></div>
+</div>
+<div id="xrOverlay"><div class="tip" id="arTip">Arahkan kamera ke lantai atau meja, lalu ketuk untuk menaruh diorama.</div>
+  <div class="bar"><button class="btn" id="arPrev">◀ Stasiun</button><button class="btn gold" id="arPlace">Taruh ulang</button><button class="btn" id="arNext">Stasiun ▶</button><button class="btn primary" id="arExit">Keluar AR</button></div></div>
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true"><div class="sheet"><div class="in" id="mBody"></div></div></div>
+<!-- Urutan pemuatan skrip penting: mesin dan materi dulu, aplikasi utama terakhir -->
+<script src="js/mesin3d.js"></script>
+<script src="js/statistika.js"></script>
+<script src="js/suara.js"></script>
+<script src="js/materi.js"></script>
+<script src="js/dunia.js"></script>
+<script src="js/perangkat-stasiun.js"></script>
+<script src="js/stasiun-neraca-pasar.js"></script>
+<script src="js/stasiun-balai-congklak.js"></script>
+<script src="js/stasiun-rumah-arisan.js"></script>
+<script src="js/stasiun-sawah-subak.js"></script>
+<script src="js/alun-alun.js"></script>
+<script src="js/nara-ai.js"></script>
+<script src="js/aplikasi.js"></script>
+</body>
+</html>
