@@ -1,32 +1,16 @@
-// Kampung Statistika Nusantara — Nara: tutor AI (Claude/Gemini/luring), pembuat kasus, penilai refleksi, pembuat soal
+// Kampung Statistika Nusantara — Nara: tutor AI (daring/luring), pembuat kasus, penilai refleksi, pembuat soal
 // © 2026 Andi Indra Jaya, S.Stat., M.Stat. · Institut Teknologi Bacharuddin Jusuf Habibie
 'use strict';
 // ================= GenAI: Nara (tutor Sokratik, generator kasus lokal, penilai refleksi, pembuat soal) =================
 const AI = {
-  claude: null, provider: 'offline', settings: { mode: 'auto', key: '', model: 'gemini-flash-latest' }, busy: false,
-  label() { const p = this.active(); return p === 'claude' ? 'Claude' : p === 'gemini' ? 'Gemini' : 'luring'; },
-  active() {
-    const m = this.settings.mode;
-    if (m === 'offline') return 'offline';
-    if ((m === 'auto' || m === 'claude') && this.claude) return 'claude';
-    if ((m === 'auto' || m === 'gemini') && this.settings.key) return 'gemini';
-    return 'offline';
-  },
+  engine: null, busy: false,
+  // daring hanya bila lingkungan penayang menyediakan layanan AI; selain itu luring
+  label() { return this.active() === 'online' ? 'daring' : 'luring'; },
+  active() { return this.engine ? 'online' : 'offline'; },
   async raw(system, user, json) {
-    const p = this.active();
-    if (p === 'claude') {
-      const r = await this.claude([{ role: 'user', content: system + '\n\n' + user }], { modelTier: 'quick', cache: false });
+    if (this.engine) {
+      const r = await this.engine([{ role: 'user', content: system + '\n\n' + user }], { modelTier: 'quick', cache: false });
       return r && r.text || '';
-    }
-    if (p === 'gemini') {
-      const call = async (model) => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': this.settings.key },
-        body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: user }] }],
-          generationConfig: { temperature: json ? 0.6 : 0.7, maxOutputTokens: 2048, ...(json ? { responseMimeType: 'application/json' } : {}) } }) });
-      let res = await call(this.settings.model || 'gemini-flash-latest');
-      if (res.status === 404) res = await call('gemini-2.5-flash');
-      if (!res.ok) throw new Error('Gemini ' + res.status);
-      const j = await res.json(); return (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts || []).map(x => x.text || '').join('');
     }
     throw new Error('offline');
   },
@@ -58,7 +42,7 @@ const AI = {
     try { const o = this.parseJSON(await this.raw(sys, user, true)); if (o && st.applyCase(o)) return { ok: true, ai: true, cerita: String(o.cerita || '').slice(0, 300), judul: o.judul }; } catch (e) { this.lastErr = e; }
     // cadangan luring: kasus prasetel berikutnya
     const P = CONTENT[st.id].presets; st._pi = ((st._pi ?? 0) + 1) % P.length; st.applyCase(P[st._pi]);
-    return { ok: true, ai: false, judul: P[st._pi].judul, cerita: 'Mode luring: aku memuat kasus contoh yang sudah disiapkan. Hubungkan AI di Pengaturan agar aku bisa membuat kasus dari daerahmu.' };
+    return { ok: true, ai: false, judul: P[st._pi].judul, cerita: 'Mode luring: aku memuat kasus contoh yang sudah disiapkan.' };
   },
   async evalReflection(st, answer) {
     const R = st.content.reflection;

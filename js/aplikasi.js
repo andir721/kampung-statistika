@@ -33,9 +33,9 @@ const App = {
   },
   async capabilities() {
     if (!(window.claude && typeof window.claude.use === 'function')) return;
-    try { const s = await window.claude.use('sample'); if (s) { AI.claude = s; this.updateProv(); } } catch (e) { }
-    try { const t = await window.claude.use('tts'); if (t) Voice.claudeTTS = t; } catch (e) { }
-    try { const d = await window.claude.use('dictation'); if (d) Voice.setClaudeDict(d); } catch (e) { }
+    try { const s = await window.claude.use('sample'); if (s) { AI.engine = s; this.updateProv(); } } catch (e) { }
+    try { const t = await window.claude.use('tts'); if (t) Voice.hostTTS = t; } catch (e) { }
+    try { const d = await window.claude.use('dictation'); if (d) Voice.setHostDict(d); } catch (e) { }
     this.updateMic();
   },
   async checkXR() {
@@ -52,9 +52,10 @@ const App = {
     if (!d) return;
     for (const id of IDS.slice(1)) if (d.done && d.done[id]) this.st[id].done = d.done[id].map(Boolean).slice(0, 4).concat([false, false, false, false]).slice(0, 4);
     this.refl = Array.isArray(d.refl) ? d.refl.slice(-60) : []; this.quizStats = d.quiz || this.quizStats;
-    if (d.settings) Object.assign(AI.settings, d.settings.ai || {}), Voice.enabled = d.settings.voice ?? true, Sound.ambOn = d.settings.amb ?? true, this.scale = d.settings.scale || 1;
+    if (d.settings) Voice.enabled = d.settings.voice ?? true, Sound.ambOn = d.settings.amb ?? true, this.scale = d.settings.scale || 1;
+    if (d.settings && d.settings.ai) this.save(); // buang pengaturan AI lama dari penyimpanan
   },
-  save() { try { localStorage.setItem('ksn-v1', JSON.stringify({ done: Object.fromEntries(IDS.slice(1).map(id => [id, this.st[id].done])), refl: this.refl, quiz: this.quizStats, settings: { ai: AI.settings, voice: Voice.enabled, amb: Sound.ambOn, scale: this.scale } })); } catch (e) { } },
+  save() { try { localStorage.setItem('ksn-v1', JSON.stringify({ done: Object.fromEntries(IDS.slice(1).map(id => [id, this.st[id].done])), refl: this.refl, quiz: this.quizStats, settings: { voice: Voice.enabled, amb: Sound.ambOn, scale: this.scale } })); } catch (e) { } },
 
   // ---------------- input ----------------
   bind() {
@@ -312,7 +313,7 @@ const App = {
 
   // ---------------- HUD ----------------
   providerLabel() { return 'AI: ' + AI.label(); },
-  updateProv() { const b = $('#prov'); const l = AI.label(); b.textContent = l === 'luring' ? 'luring' : l; b.className = 'badge' + (l === 'luring' ? ' off' : ''); IDS.slice(1).forEach(id => this.st[id].naraPanel && this.st[id].naraPanel.redraw()); },
+  updateProv() { const b = $('#prov'); const l = AI.label(); b.textContent = l; b.className = 'badge' + (l === 'luring' ? ' off' : ''); IDS.slice(1).forEach(id => this.st[id].naraPanel && this.st[id].naraPanel.redraw()); },
   updateMic() { $('#bMic').style.display = Voice.canDictate() ? '' : 'none'; },
   updateHUD() {
     const s = this.S(), hub = s.id === 'hub';
@@ -376,27 +377,21 @@ const App = {
         <div class="card"><b>Masuk VR</b><span>Headset WebXR (mis. Quest) atau Cardboard dengan ponsel.</span><button class="btn" id="wVR">Headset VR</button><button class="btn" id="wCard">Cardboard</button></div>
         <div class="card"><b>Mode AR</b><span>Taruh diorama stasiun di meja lewat kamera ponsel.</span><button class="btn" id="wAR">Coba AR</button></div>
       </div>
-      <p class="small">AI aktif: <b>${esc(AI.label())}</b>. ${AI.active() === 'offline' ? 'Tanpa koneksi AI, Nara tetap bekerja dengan basis pengetahuan luring. Untuk versi GitHub Pages, isi kunci Gemini di Pengaturan.' : ''} Data harga, panen, dan iuran di dalam media ini adalah data ilustratif.</p>
+      <p class="small">${AI.active() === 'offline' ? 'Nara bekerja dalam mode luring dengan basis pengetahuan yang sudah disiapkan.' : 'Nara terhubung dengan AI.'} Data harga, panen, dan iuran di dalam media ini adalah data ilustratif.</p>
       <p class="small" style="border-top:1px solid var(--line);padding-top:8px;margin-top:10px">Dikembangkan oleh <b>Andi Indra Jaya, S.Stat., M.Stat.</b> · Institut Teknologi Bacharuddin Jusuf Habibie · Mata kuliah Statistika · 2026</p>`,
       b => { b.querySelector('#wGo').onclick = () => { Sound.init(); this.closeModal(); this.toast('Selamat datang! Pilih stasiun melalui tikar atau tombol di bagian bawah.'); this.naraPush(this.st.hub, this.st.hub.hint(), true); };
         b.querySelector('#wVR').onclick = () => this.enterVR(); b.querySelector('#wCard').onclick = () => this.enterStereo(); b.querySelector('#wAR').onclick = () => this.enterAR(); });
   },
   settingsModal() {
-    const s = AI.settings;
     this.modal(`<h1>Pengaturan</h1>
-      <h3>AI generatif untuk Nara</h3>
-      <label class="f" for="sMode">Penyedia</label><select id="sMode"><option value="auto">Otomatis (Claude di claude.ai → Gemini → luring)</option><option value="claude">Claude (hanya di claude.ai)</option><option value="gemini">Google Gemini (kunci API sendiri)</option><option value="offline">Luring (tanpa internet)</option></select>
-      <label class="f" for="sKey">Kunci API Gemini</label><input type="password" id="sKey" autocomplete="off" placeholder="Tempel kunci dari Google AI Studio" value="${esc(s.key)}">
-      <label class="f" for="sModel">Model Gemini</label><input type="text" id="sModel" value="${esc(s.model)}">
-      <p class="small">Kunci hanya disimpan di peramban perangkat ini (localStorage) dan dikirim langsung ke Google. Untuk pemakaian di kelas, sebaiknya gunakan kunci khusus dengan kuota terbatas.</p>
       <h3>Suara & tampilan</h3>
       <label class="f"><input type="checkbox" id="sVoice" ${Voice.enabled ? 'checked' : ''}> Nara membacakan pesannya</label>
       <label class="f"><input type="checkbox" id="sAmb" ${Sound.ambOn ? 'checked' : ''}> Suasana gamelan lembut</label>
       <label class="f" for="sQ">Kualitas render</label><select id="sQ"><option value="0.6">Hemat (perangkat lama)</option><option value="1">Normal</option><option value="1.25">Tajam</option></select>
       <div class="row"><button class="btn primary" id="sSave">Simpan</button><button class="btn" id="sReset">Hapus kemajuan</button></div>`,
-      b => { b.querySelector('#sMode').value = s.mode; b.querySelector('#sQ').value = String(this.scale);
-        b.querySelector('#sSave').onclick = () => { s.mode = b.querySelector('#sMode').value; s.key = b.querySelector('#sKey').value.trim(); s.model = b.querySelector('#sModel').value.trim() || 'gemini-flash-latest';
-          Voice.enabled = b.querySelector('#sVoice').checked; Sound.ambOn = b.querySelector('#sAmb').checked; this.scale = +b.querySelector('#sQ').value; this.resize(); this.save(); this.updateProv(); this.closeModal(); this.toast('Pengaturan disimpan. AI: ' + AI.label()); };
+      b => { b.querySelector('#sQ').value = String(this.scale);
+        b.querySelector('#sSave').onclick = () => {
+          Voice.enabled = b.querySelector('#sVoice').checked; Sound.ambOn = b.querySelector('#sAmb').checked; this.scale = +b.querySelector('#sQ').value; this.resize(); this.save(); this.updateProv(); this.closeModal(); this.toast('Pengaturan disimpan.'); };
         b.querySelector('#sReset').onclick = () => { const btn = b.querySelector('#sReset'); if (btn.dataset.sure) { IDS.slice(1).forEach(id => this.st[id].done = [false, false, false, false]); this.refl = []; this.quizStats = { benar: 0, total: 0 }; this.save(); this.updateHUD(); this.st.hub.refreshNara(); IDS.slice(1).forEach(id => this.st[id].refreshNara()); this.closeModal(); this.toast('Kemajuan dihapus.'); } else { btn.dataset.sure = 1; btn.textContent = 'Yakin? Klik lagi'; } }; });
   },
   lontarModal() {
@@ -439,7 +434,7 @@ const App = {
   },
   reflectModal(st) {
     if (!st || st.id === 'hub') return; const R = st.content.reflection;
-    this.modal(`<h1>Refleksi</h1><p class="small">${esc(st.title)} · dinilai ${AI.active() === 'offline' ? 'dengan rubrik luring' : 'oleh AI (' + esc(AI.label()) + ')'}</p><p><b>${esc(R.prompt)}</b></p>
+    this.modal(`<h1>Refleksi</h1><p class="small">${esc(st.title)} · dinilai ${AI.active() === 'offline' ? 'dengan rubrik luring' : 'oleh AI'}</p><p><b>${esc(R.prompt)}</b></p>
       <textarea id="rT" rows="5" style="width:100%" placeholder="Tulis dengan kata-katamu sendiri. Sertakan angka dari simulasi sebagai bukti."></textarea>
       <div class="row"><button class="btn primary" id="rGo">Kirim ke Nara</button>${Voice.canDictate() ? '<button class="btn" id="rMic">Dikte</button>' : ''}<button class="btn" id="rClose">Tutup</button></div><div id="rOut"></div>`,
       b => { const ta = b.querySelector('#rT'); ta.focus(); b.querySelector('#rClose').onclick = () => this.closeModal();

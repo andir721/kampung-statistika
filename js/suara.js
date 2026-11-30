@@ -70,14 +70,14 @@ const Sound = {
 
 // ================= Suara Nara (TTS) & dikte =================
 const Voice = {
-  enabled: true, claudeTTS: null, claudeDict: null, speaking: false,
+  enabled: true, hostTTS: null, hostDict: null, speaking: false,
   async speak(text) {
     if (!this.enabled || !text) return;
     const clean = String(text).replace(/[*_#`>]/g, '').slice(0, 1900);
-    if (this.claudeTTS) {
-      try { await this.claudeTTS.speak(clean, { voice: 'airy', rate: 1.02, language: this._noLang ? undefined : 'id' }); return; }
-      catch (e) { const c = e && e.code; if (c === 'not_granted') this.claudeTTS = null; else if (c === 'viewer_stopped' || c === 'busy' || c === 'rate_limited') return;
-        else if (!this._noLang) { this._noLang = true; try { await this.claudeTTS.speak(clean, { voice: 'airy', rate: 1.02 }); return; } catch (e2) { } } }
+    if (this.hostTTS) {
+      try { await this.hostTTS.speak(clean, { voice: 'airy', rate: 1.02, language: this._noLang ? undefined : 'id' }); return; }
+      catch (e) { const c = e && e.code; if (c === 'not_granted') this.hostTTS = null; else if (c === 'viewer_stopped' || c === 'busy' || c === 'rate_limited') return;
+        else if (!this._noLang) { this._noLang = true; try { await this.hostTTS.speak(clean, { voice: 'airy', rate: 1.02 }); return; } catch (e2) { } } }
     }
     if (!('speechSynthesis' in window)) return;
     try {
@@ -87,23 +87,23 @@ const Voice = {
       speechSynthesis.speak(u);
     } catch (e) { }
   },
-  stop() { try { this.claudeTTS && this.claudeTTS.stop(); } catch (e) { } try { speechSynthesis.cancel(); } catch (e) { } },
-  setClaudeDict(d) {
-    this.claudeDict = d; this._acc = ''; this._cb = null;
+  stop() { try { this.hostTTS && this.hostTTS.stop(); } catch (e) { } try { speechSynthesis.cancel(); } catch (e) { } },
+  setHostDict(d) {
+    this.hostDict = d; this._acc = ''; this._cb = null;
     try {
       d.onFinal(({ text }) => { this._acc += (this._acc ? ' ' : '') + text; this._cb && this._cb.partial && this._cb.partial(this._acc); });
       d.onPartial(({ text }) => { this._cb && this._cb.partial && this._cb.partial((this._acc ? this._acc + ' ' : '') + text); });
       d.onState(({ state }) => { if (state === 'idle' && this._cb) { const cb = this._cb; this._cb = null; cb.text(this._acc); cb.end && cb.end(); } });
-    } catch (e) { this.claudeDict = null; }
+    } catch (e) { this.hostDict = null; }
   },
-  canDictate() { return !!(this.claudeDict || window.SpeechRecognition || window.webkitSpeechRecognition); },
+  canDictate() { return !!(this.hostDict || window.SpeechRecognition || window.webkitSpeechRecognition); },
   // mulai dikte; onText(teks akhir), onPartial(teks sementara), onEnd()
   dictate(onText, onPartial, onEnd) {
-    if (this.claudeDict) {
+    if (this.hostDict) {
       this._acc = ''; this._cb = { text: onText, partial: onPartial, end: onEnd };
-      let p; try { p = this.claudeDict.start(); } catch (e) { p = Promise.reject(e); }
+      let p; try { p = this.hostDict.start(); } catch (e) { p = Promise.reject(e); }
       Promise.resolve(p).catch(() => { const cb = this._cb; this._cb = null; cb && cb.end && cb.end(); });
-      return () => { try { this.claudeDict.stop(); } catch (e) { } };
+      return () => { try { this.hostDict.stop(); } catch (e) { } };
     }
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) { onEnd && onEnd(); return null; }
     const r = new SR(); r.lang = 'id-ID'; r.interimResults = true; r.continuous = false; let fin = '';
