@@ -157,12 +157,6 @@ Semua mode dibuka dari tautan yang sama: **https://andir721.github.io/kampung-st
 | **Penilai refleksi** | Nara menilai jawaban refleksi dengan rubrik skor 1–4. Ia menyebutkan kekuatan jawaban, saran perbaikan, dan pertanyaan lanjutan. |
 | **Penyusun latihan soal** | Nara menyusun soal pilihan ganda tingkat analisis berdasarkan keadaan simulasi. Di VR, soal dijawab dengan tombol A–D. |
 
-**Pilihan layanan AI:**
-
-- **Claude** aktif otomatis jika media dibuka sebagai artifact di claude.ai.
-- **Google Gemini** dipakai untuk versi GitHub Pages. Buka ⚙️ **Pengaturan**, tempel kunci API dari [Google AI Studio](https://aistudio.google.com/), lalu klik **Simpan**. Kunci hanya tersimpan di peramban perangkat Anda.
-- **Mode luring** berjalan jika AI tidak tersedia. Nara tetap bekerja memakai daftar istilah, petunjuk berdasarkan keadaan simulasi, rubrik kata kunci, bank soal, dan kasus contoh.
-
 > Semua angka statistik (x̄, s, σ/√n, b₀, b₁, r, SSE) dihitung oleh mesin statistika di dalam aplikasi, **bukan** oleh AI. AI hanya menjelaskan, bertanya, dan membuat data mentah ilustratif yang kemudian dihitung ulang oleh aplikasi.
 
 ---
