@@ -136,7 +136,7 @@ Semua mode dibuka dari tautan yang sama: **https://andir721.github.io/kampung-st
 - **Gambar tidak bergerak saat ponsel digerakkan**: izinkan akses sensor gerak. Di iPhone, izin ini muncul setelah tombol **Cardboard** atau **Giroskop** ditekan.
 - **Tidak ada suara**: aktifkan tombol **Suara** (ikon pengeras suara) dan naikkan volume perangkat.
 - **Tampilan terasa berat di ponsel lama**: buka ⚙️ **Pengaturan**, lalu pilih kualitas **Hemat**.
-- **Nara menjawab dalam "mode luring"**: isi kunci Gemini di ⚙️ **Pengaturan** (lihat bagian [Nara, pemandu AI](#nara-pemandu-ai)).
+- **Nara menjawab dalam "mode luring"**: ini normal di GitHub Pages. Nara tetap memberi petunjuk, kasus contoh, latihan soal, dan penilaian refleksi dari materi yang sudah disiapkan (lihat bagian [Nara, pemandu AI](#nara-pemandu-ai)).
 
 </details>
 
@@ -181,8 +181,8 @@ Semua mode dibuka dari tautan yang sama: **https://andir721.github.io/kampung-st
 - **Mesin 3D buatan sendiri berbasis WebGL2**, tanpa pustaka tambahan seperti Three.js atau A-Frame.
 - **WebXR Device API** untuk VR (kontroler, tatapan, putar, berpindah tempat) dan AR (deteksi permukaan).
 - **Web Audio API** untuk menyintesis bunyi bonang dan gong.
-- **Narasi dan dikte suara** memakai Web Speech API atau fitur suara Claude.
-- **AI generatif**: Claude atau Google Gemini, dengan mode luring sebagai cadangan.
+- **Narasi dan dikte suara** memakai Web Speech API bawaan peramban.
+- **AI generatif** dipakai bila tersedia di tempat media dibuka, dengan mode luring sebagai cadangan.
 - **Penyimpanan lokal** (`localStorage`) untuk kemajuan dan refleksi.
 - Berupa halaman web statis (HTML, CSS, JavaScript) tanpa pustaka luar. Media dapat dipakai tanpa internet, kecuali fitur AI dan jenis huruf daring.
 
@@ -209,7 +209,7 @@ Semua data harga, panen, dan iuran di dalam media adalah **data ilustratif**, bu
 - Mode VR dan AR sudah diuji dengan simulator WebXR, tetapi belum diuji pengembang pada headset fisik.
 - Mode Cardboard belum mengoreksi distorsi lensa.
 - Mode AR kamera (cadangan) hanya mengikuti putaran ponsel, belum perpindahan posisinya.
-- Fitur AI memerlukan internet. Di luar claude.ai, fitur ini juga memerlukan kunci API Gemini.
+- Di GitHub Pages, Nara bekerja dalam mode luring, sehingga kasus lokal, latihan soal, dan penilaian refleksi memakai materi yang sudah disiapkan.
 
 ---
 
